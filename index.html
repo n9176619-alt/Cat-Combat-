@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#7028b5">
+<title>CAT COMBAT</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Arial,sans-serif;color:#fff;background:#35105f}
+#game{min-height:100vh;padding:16px;background:linear-gradient(125deg,#35105f,#792dbb,#d8b5ff,#50158b);background-size:400% 400%;animation:bg 9s ease infinite}
+@keyframes bg{0%,100%{background-position:0 50%}50%{background-position:100% 50%}}
+.wrap{max-width:560px;margin:auto;display:flex;flex-direction:column;gap:12px}
+.panel{background:#ffffff24;border:1px solid #ffffff50;border-radius:15px;padding:13px}
+header{text-align:center}header h1{margin:3px;font-size:34px}header p{margin:0}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{text-align:center;font-weight:900;font-size:24px}.stat small{display:block;font-size:12px;font-weight:600}
+.bar{height:12px;border-radius:20px;background:#ffffff45;overflow:hidden;margin-top:8px}.fill{height:100%;background:linear-gradient(90deg,#ffe16b,#fff8b5);width:100%}
+.catbox{text-align:center}.cat{font-size:116px;line-height:1.5;background:none;border:0;color:inherit;cursor:pointer;user-select:none;touch-action:manipulation}.cat:active{transform:scale(.9)}
+button{font:inherit;cursor:pointer;touch-action:manipulation}.buttons{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{padding:13px;border-radius:12px;background:#ffffff30;border:1px solid #ffffff70;color:white;font-weight:900}
+.skinlist{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;text-align:center;font-size:12px}.skinlist b{display:block;font-size:27px}
+.secret{background:#fff0a6;color:#641c27;text-align:center;padding:16px;border-radius:13px;font-weight:1000;box-shadow:0 0 20px #ffe78a}
+.hidden{display:none!important}
+.shop{position:fixed;inset:0;z-index:10;background:linear-gradient(145deg,#f3e8ff,#d8b4fe,#bd83f5,#ead7ff);color:#45116e;padding:16px;overflow-y:auto}
+.shopinner{max-width:560px;margin:auto}.shophead{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.close{background:#d7193f;color:white;border:2px solid #ff9eae;border-radius:12px;padding:6px 14px;font-size:24px;font-weight:1000}
+.items{display:flex;flex-direction:column;gap:9px}.item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px;background:#ffffffb8;border:1px solid white;border-radius:12px}
+.item small{display:block}.buy{background:#7025a5;color:white;padding:9px 11px;border:0;border-radius:10px;font-weight:900;white-space:nowrap}.buy:disabled{opacity:.4}
+.welcome{position:fixed;inset:0;z-index:20;background:#050505;display:flex;align-items:center;justify-content:center;padding:20px}
+.circle{width:270px;height:270px;max-width:85vw;max-height:85vw;border:4px solid #777;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;box-shadow:0 0 22px #7775}
+.start{margin-top:20px;padding:12px 25px;border:0;border-radius:30px;background:#eee;color:#111;font-weight:1000}
+.message{min-height:24px;font-weight:700}
+footer{text-align:center;font-size:12px;opacity:.75}
+</style>
+</head>
+<body>
+<div id="game">
+ <main class="wrap">
+  <header><div>🐾 CAT COMBAT 🐾</div><h1>CAT COMBAT</h1><p>Нажимай на кота и собирай монеты!</p></header>
+  <section class="stats">
+   <div class="panel stat"><small>МОНЕТЫ</small><span id="coins">🐾 0</span></div>
+   <div class="panel stat"><small>СИЛА КЛИКА</small><span id="power">+1</span></div>
+  </section>
+  <section class="panel">
+   <div style="display:flex;justify-content:space-between;font-weight:800"><span>⚡ ЭНЕРГИЯ</span><span id="energyText">1000 / 1000</span></div>
+   <div class="bar"><div id="energyFill" class="fill"></div></div>
+   <div style="display:flex;justify-content:space-between;font-size:12px;margin-top:8px"><span id="regenText">+100 энергии в минуту</span><span>⏱️ <span id="timer">60</span> сек.</span></div>
+  </section>
+  <section class="panel catbox">
+   <div id="skinName"><b>Обычный кот</b></div>
+   <button id="cat" class="cat" aria-label="Нажми на кота">🐱</button>
+   <div><b>НАЖИМАЙ НА КОТА!</b></div><div id="message" class="message"></div>
+  </section>
+  <div id="secret" class="secret hidden">✨ СЕКРЕТНЫЙ КОТ БУДЕТ СКОРО... ✨</div>
+  <div class="buttons">
+   <button id="openShop" class="btn">🛒 МАГАЗИН</button>
+   <button id="daily" class="btn">🎁 БОНУС +1000</button>
+  </div>
+  <section class="panel">
+   <b>🎨 КОЛЛЕКЦИЯ КОТОВ</b>
+   <div class="skinlist" style="margin-top:9px">
+    <div><b>🐱</b>Обычный</div><div><b>😺</b>10 000</div><div><b>🐈‍⬛</b>20 000</div><div><b>🌈</b>30 000</div>
+   </div>
+   <small>Цвет и скин меняются автоматически по общему заработку.</small>
+  </section>
+  <section class="stats">
+   <div class="panel" style="text-align:center">🏆 <b>Достижения</b><div id="achievements">0 / 4</div></div>
+   <div class="panel" style="text-align:center">⭐ <b>Уровень</b><div id="level">Уровень 1</div></div>
+  </section>
+  <footer>CAT COMBAT • Твой кот — твоя сила!</footer>
+ </main>
+</div>
+
+<div id="welcome" class="welcome">
+ <div class="circle">
+  <div style="font-size:34px">🐾</div>
+  <div style="font-size:24px;font-weight:1000;letter-spacing:2px">ДОБРО<br>ПОЖАЛОВАТЬ</div>
+  <div style="font-size:12px;color:#aaa;margin-top:8px">В МИР CAT COMBAT</div>
+  <button id="start" class="start">НАЧАТЬ ИГРУ</button>
+ </div>
+</div>
+
+<div id="shop" class="shop hidden">
+ <div class="shopinner">
+  <div class="shophead"><div><h2 style="margin:0">🛒 МАГАЗИН</h2><small>Улучшай своего кота!</small></div><button id="closeShop" class="close" aria-label="Закрыть магазин">✖</button></div>
+  <div style="background:#ffffffb8;padding:13px;border-radius:12px;font-weight:1000;margin-bottom:12px">ТВОИ МОНЕТЫ: 🐾 <span id="shopCoins">0</span></div>
+  <div id="items" class="items">
+   <div class="item"><div><b>🐟 Рыбная сила</b><small>+1 монета за клик</small></div><button class="buy" data-id="fish">100 🐾</button></div>
+   <div class="item"><div><b>🐾 Суперлапа</b><small>+3 монеты за клик</small></div><button class="buy" data-id="paw">500 🐾</button></div>
+   <div class="item"><div><b>👑 Королевская сила</b><small>+10 монет за клик</small></div><button class="buy" data-id="king">2500 🐾</button></div>
+   <div class="item"><div><b>⚡ Большая энергия</b><small>+500 к максимуму и запасу</small></div><button class="buy" data-id="energy">500 🐾</button></div>
+   <div class="item"><div><b>💜 Быстрая регенерация</b><small>+100 энергии в минуту</small></div><button class="buy" data-id="regen">1000 🐾</button></div>
+   <div class="item"><div><b>✨ Золотой бонус</b><small>+500 монет сразу</small></div><button class="buy" data-id="bonus">2000 🐾</button></div>
+   <div class="item"><div><b>🌟 Мегаэнергия</b><small>+1000 текущей энергии</small></div><button class="buy" data-id="mega">1500 🐾</button></div>
+  </div>
+ </div>
+</div>
+
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const prices={fish:100,paw:500,king:2500,energy:500,regen:1000,bonus:2000,mega:1500};
+const defaults={coins:0,total:0,power:1,energy:1000,maxEnergy:1000,regen:100,lastRegen:Date.now(),dailyDay:""};
+let state;
+try{state={...defaults,...JSON.parse(localStorage.getItem("catCombatSave")||"{}")}}catch(e){state={...defaults}}
+function save(){try{localStorage.setItem("catCombatSave",JSON.stringify(state))}catch(e){}}
+const skins=[{at:30000,emoji:"🌈",name:"Радужный кот"},{at:20000,emoji:"🐈‍⬛",name:"Чёрный кот"},{at:10000,emoji:"😺",name:"Золотой кот"},{at:0,emoji:"🐱",name:"Обычный кот"}];
+function skin(){return skins.find(s=>state.total>=s.at)}
+function render(){
+ $("coins").textContent="🐾 "+Math.floor(state.coins).toLocaleString("ru-RU");
+ $("shopCoins").textContent=Math.floor(state.coins).toLocaleString("ru-RU");
+ $("power").textContent="+"+state.power;
+ $("energyText").textContent=Math.floor(state.energy)+" / "+state.maxEnergy;
+ $("energyFill").style.width=(state.energy/state.maxEnergy*100)+"%";
+ $("regenText").textContent="+"+state.regen+" энергии в минуту";
+ $("cat").textContent=skin().emoji;
+ $("skinName").textContent=skin().name;
+ $("secret").classList.toggle("hidden",state.total<100000);
+ $("level").textContent="Уровень "+(1+Math.floor(state.total/5000));
+ $("achievements").textContent=[100,1000,10000,100000].filter(n=>state.total>=n).length+" / 4";
+ $("daily").disabled=state.dailyDay===new Date().toDateString();
+ $("daily").textContent=$("daily").disabled?"✅ БОНУС ПОЛУЧЕН":"🎁 БОНУС +1000";
+ document.querySelectorAll("[data-id]").forEach(b=>b.disabled=state.coins<prices[b.dataset.id]);
+}
+$("start").addEventListener("click",()=>$("welcome").classList.add("hidden"));
+$("cat").addEventListener("click",()=>{
+ if(state.energy<1){$("message").textContent="⚡ Недостаточно энергии!";return}
+ state.energy-=1;state.coins+=state.power;state.total+=state.power;
+ $("message").textContent="+"+state.power+" 🐾";render();save();
+});
+$("openShop").addEventListener("click",()=>{$("shop").classList.remove("hidden");render()});
+$("closeShop").addEventListener("click",()=>$("shop").classList.add("hidden"));
+$("daily").addEventListener("click",()=>{
+ if(state.dailyDay===new Date().toDateString())return;
+ state.dailyDay=new Date().toDateString();state.coins+=1000;state.total+=1000;
+ $("message").textContent="🎁 Получено 1000 монет!";render();save();
+});
+$("items").addEventListener("click",e=>{
+ const b=e.target.closest("[data-id]");if(!b)return;
+ const id=b.dataset.id;if(state.coins<prices[id])return;
+ state.coins-=prices[id];
+ if(id==="fish")state.power+=1;
+ if(id==="paw")state.power+=3;
+ if(id==="king")state.power+=10;
+ if(id==="energy"){state.maxEnergy+=500;state.energy=Math.min(state.maxEnergy,state.energy+500)}
+ if(id==="regen")state.regen+=100;
+ if(id==="bonus"){state.coins+=500;state.total+=500}
+ if(id==="mega")state.energy=Math.min(state.maxEnergy,state.energy+1000);
+ $("message").textContent="Улучшение куплено! ✨";render();save();
+});
+function tick(){
+ const now=Date.now(),elapsed=now-state.lastRegen;
+ if(elapsed>=60000){
+  const minutes=Math.floor(elapsed/60000);
+  state.energy=Math.min(state.maxEnergy,state.energy+minutes*state.regen);
+  state.lastRegen+=minutes*60000;save();
+ }
+ $("timer").textContent=60-Math.floor((now-state.lastRegen)/1000);
+ render();
+}
+render();tick();setInterval(tick,1000);
+})();
+</script>
+</body>
+</html>
